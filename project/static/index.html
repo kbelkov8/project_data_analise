@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Анализ заказов</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark}
+body{font-family:system-ui,sans-serif;max-width:1000px;margin:auto;padding:16px}
+section{border:1px solid #8884;border-radius:10px;padding:16px;margin:16px 0}
+h2{margin:0 0 4px;font-size:1.1rem} p{opacity:.7;margin:4px 0 12px}
+input,select,button{font:inherit;padding:6px 8px;margin:0 6px 6px 0}
+.out{overflow-x:auto} table{border-collapse:collapse;font-size:.85rem}
+td,th{border:1px solid #8884;padding:4px 8px;white-space:nowrap}
+.bar{height:8px;background:#4a7dff}
+
+:root{color-scheme:dark;--red:#e10600}
+body{background:transparent;color:#f4f4f6}
+html{background:#08080a}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+ linear-gradient(115deg,transparent 58%,#e10600 58% 61%,transparent 61% 62.5%,#8d0400 62.5% 71%,transparent 71% 72%,#e1060055 72% 73%,transparent 73%),
+ radial-gradient(ellipse at 85% 0,#6b000099,transparent 60%),
+ repeating-linear-gradient(45deg,#ffffff08 0 3px,transparent 3px 6px),
+ repeating-linear-gradient(-45deg,#ffffff06 0 3px,#08080a 3px 6px)}
+body::after{content:"ИТИС КФУ";position:fixed;right:-1vw;bottom:2vh;z-index:-1;pointer-events:none;
+ font:italic 15vw/1 "Russo One",Impact,sans-serif;white-space:nowrap;color:transparent;-webkit-text-stroke:2px #e1060055}
+header{margin-bottom:20px}
+.flag{height:28px;background:repeating-conic-gradient(#fff 0 25%,#000 0 50%) 0 0/28px 28px}
+.kerb{height:8px;background:repeating-linear-gradient(90deg,var(--red) 0 32px,#fff 32px 64px)}
+.lights{display:flex;gap:8px;margin-top:20px}
+.lights i{width:16px;height:16px;border-radius:50%;background:var(--red);box-shadow:0 0 12px var(--red)}
+h1{font:italic clamp(1.8rem,6vw,3.2rem)/1.1 "Russo One",Impact,sans-serif;margin:12px 0}
+h2{font-family:"Russo One",Impact,sans-serif;font-style:italic}
+section{background:#111116eb;border:1px solid #ffffff1f;border-left:5px solid var(--red)}
+input,select{background:#08080a;color:#fff;border:1px solid #ffffff44}
+button{background:var(--red);color:#fff;border:0;font-weight:700;cursor:pointer;padding:7px 18px}
+button:hover{background:#ff2a1f}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.bar{background:var(--red)}
+.emblem{position:fixed;left:3vw;top:50%;transform:translateY(-50%);width:min(30vw,380px);z-index:-1;opacity:.85;filter:drop-shadow(0 0 16px #00d5ff);pointer-events:none}
+</style></head><body>
+<svg class="emblem" viewBox="0 0 200 220" aria-hidden="true">
+<defs><linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#e0f7ff"/><stop offset=".35" stop-color="#00d5ff"/><stop offset=".55" stop-color="#8ff0ff"/><stop offset="1" stop-color="#00a2ff"/></linearGradient></defs>
+<path d="M10 20H190V140L100 210L10 140Z" fill="none" stroke="url(#blue)" stroke-width="8"/>
+<path d="M35 52L100 88L165 52V72L100 108L35 72Z" fill="url(#blue)"/>
+<text x="100" y="152" text-anchor="middle" font-family="Russo One,Impact,sans-serif" font-style="italic" font-size="44" fill="url(#blue)">ИТИС</text>
+</svg>
+<header><div class="flag"></div><div class="kerb"></div>
+<div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<h1>Была формула-1, а теперь анализ заказов</h1>
+<section><h2>HashMap: заказ по ID</h2><p>Поиск в среднем за O(1).</p>
+<form data-api="order"><input name="order_id" type="number" value="8065" required><button>Найти</button></form><div class="out"></div></section>
+<section><h2>HashMap: история покупателя</h2><p>customer_id → список его заказов (первые 50).</p>
+<form data-api="customer"><input name="customer_id" type="number" value="108870" required><button>Показать</button></form><div class="out"></div></section>
+<section><h2>Binary Search: заказы по сумме</h2><p>Две границы в отсортированном массиве, O(log n).</p>
+<form data-api="range"><input name="low" type="number" step="any" value="10000" required><input name="high" type="number" step="any" value="10500" required><button>Найти</button></form><div class="out"></div></section>
+<section><h2>Segment Tree: выручка за период</h2><p>Сумма и максимум по дням за O(log n).</p>
+<form data-api="revenue"><input name="start" type="date" value="2025-03-01" required><input name="end" type="date" value="2025-03-31" required><button>Посчитать</button></form><div class="out"></div></section>
+<section><h2>Bootstrap: доверительный интервал среднего чека</h2><p>Выборки с возвращением, перцентильный метод, уровень 95%.</p>
+<form data-api="bootstrap"><select name="field"><option value="category">Категория</option><option value="city">Город</option></select><select name="value"></select><input name="n_boot" type="number" value="1000" min="100" max="5000"><button>Запустить</button></form><div class="out"></div></section>
+<section><h2>MinHash + LSH: похожие покупатели</h2><p>Похожесть наборов купленных товаров (коэффициент Жаккара).</p>
+<form data-api="similar"><input name="customer_id" type="number" value="108870" required><button>Найти похожих</button></form><div class="out"></div></section>
+<section><h2>Isolation Forest: аномальные заказы</h2><p>Признаки: количество, цена, скидка, сумма. Чем выше score, тем необычнее.</p>
+<form data-api="anomalies"><input name="top" type="number" value="20" min="1" max="200"><button>Показать</button></form><div class="out"></div></section>
+<script>
+const esc=v=>String(v).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function render(d){
+  let h='';
+  for(const [k,v] of Object.entries(d)) if(!Array.isArray(v)) h+=`<div><b>${esc(k)}</b>: ${esc(v)}</div>`;
+  if(d.rows?.length){
+    const cols=Object.keys(d.rows[0]);
+    h+='<table><tr>'+cols.map(c=>`<th>${esc(c)}</th>`).join('')+'</tr>'+
+      d.rows.map(r=>'<tr>'+cols.map(c=>`<td>${esc(r[c])}</td>`).join('')+'</tr>').join('')+'</table>';
+  }
+  if(d.hist){
+    const max=Math.max(...d.hist.map(x=>x[1]));
+    h+='<p>Распределение бутстрэп-средних</p><table>'+d.hist.map(([e,c])=>`<tr><td>${e}</td><td style="width:300px"><div class="bar" style="width:${100*c/max}%"></div></td><td>${c}</td></tr>`).join('')+'</table>';
+  }
+  return h;
+}
+document.querySelectorAll('form').forEach(f=>f.onsubmit=async e=>{
+  e.preventDefault();
+  const out=f.nextElementSibling; out.textContent='Считаю…';
+  try{
+    const r=await fetch(`/api/${f.dataset.api}?`+new URLSearchParams(new FormData(f)));
+    const d=await r.json();
+    out.innerHTML=r.ok?render(d):esc(typeof d.detail==='string'?d.detail:'Проверьте введённые значения');
+  }catch{out.textContent='Ошибка запроса';}
+});
+fetch('/api/options').then(r=>r.json()).then(o=>{
+  const field=document.querySelector('[name=field]'), value=document.querySelector('[name=value]');
+  (field.onchange=()=>value.innerHTML=o[field.value].map(v=>`<option>${esc(v)}</option>`).join(''))();
+});
+</script></body></html>
